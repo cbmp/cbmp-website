@@ -2,7 +2,7 @@ name: Refresh PubMed publication feed
 
 on:
   schedule:
-    - cron: '0 12 * * 1' # Refresh publication feed at 12pm UTC (7am EST) every Monday
+    - cron: '17 12 * * 2' # Refresh publication feed at 12:17pm UTC (7am EST) every Tuesday
   workflow_dispatch:
 
 jobs:
