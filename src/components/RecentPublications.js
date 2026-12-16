@@ -44,6 +44,42 @@ const ItalicLine = styled.span`
   font-style: italic;
 `;
 
+// Make a list of member last names and first initials to match to publication details
+const author_names = [
+  {lastName: "Bader", firstInitial: "G"},
+  {lastName: "Brudno", firstInitial: "M"},
+  {lastName: "Gaiti", firstInitial: "F"},
+  {lastName: "Haibe-Kains", firstInitial: "B"},
+  {lastName: "Hoffman", firstInitial: "M"},
+  {lastName: "Kumar", firstInitial: "K"},
+  {lastName: "Liu", firstInitial: "G"},
+  {lastName: "Minden", firstInitial: "M"},
+  {lastName: "Moran", firstInitial: "M"},
+  {lastName: "Pugh", firstInitial: "T"},
+  {lastName: "Schwartz", firstInitial: "G"},
+  {lastName: "Seuntjens", firstInitial: "J"}
+];
+
+// 2. Build a matcher for each author: "LastName FirstInitial..."
+const author_matchers = author_names.map(({ lastName, firstInitial }) => {    // takes each list item and pulls out lastName, firstInitial
+  const escapedLast = lastName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');    // protects punctuation in last names (like the hyphen in "Haibe-Kains"). Ensures they are treated as text characters, not regex commands.
+  return new RegExp(`^${escapedLast}\\s+${firstInitial}\\.?(?:\\s*[A-Z]\\.?){0,2}$`);   // sets up regex expression: ${escapedLast}: must start with lastName, \\s+: followed by one or more spaces, ${firstInitial}\.?: followed by firstInitial and optional period, ?:\\s*[A-Z]\\.?){0,2}: followed by 0-2 optional initials in case the journal includes them. 
+});
+
+const isMemberAuthor = (authorName) =>
+  author_matchers.some((regex) => regex.test(authorName.trim()));   // trims any leading/trailing spaces around the author names retrieved from pubmed. Loops through author_matchers and returns TRUE when at least one match is found.
+
+const BoldAuthors = ({ authors = [] }) => (   // extract the authors prop from the publication details
+  <>
+    {authors.map((author, index) => (   // loops through every author in the publication details, adds a comma and space before every author (except the first one). calls on isMemberAuthor to bold (<strong>) any names that return TRUE.
+      <React.Fragment key={`${author}-${index}`}>
+        {index > 0 && ', '}
+        {isMemberAuthor(author) ? <strong> <u>{author}</u> </strong> : author} 
+      </React.Fragment>
+    ))}
+  </>
+);
+
 const RecentPublications = () => {
   const { publications, updatedAt } = publicationFeed;
 
@@ -67,7 +103,7 @@ const RecentPublications = () => {
                 {publication.title}
               </a>
               <p className="publication-details">
-                {publication.authors.join(', ')}
+                <BoldAuthors authors={publication.authors} />
                 <ItalicLine> {publication.journal ? ` — ${publication.journal}` : ''} </ItalicLine>
                 {publication.pubDate ? `, ${publication.pubDate}` : ''}
               </p>
