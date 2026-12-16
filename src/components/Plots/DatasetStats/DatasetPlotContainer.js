@@ -172,7 +172,7 @@ const DatasetPlotContainer = (props) => {
   }, []);
 
   const samplesLayout = {
-    title: 'Number of Samples Per Year',
+    title: 'Number of Samples Generated',
     autosize: true,
     font: {
       size: '1em',
@@ -181,12 +181,18 @@ const DatasetPlotContainer = (props) => {
       tickformat: 'd',
       showticklabel: true,
       type: 'category',
+       title: {
+        text:"Year"
+      }
     },
     yaxis: {
       type: 'log',
       // autorange: true,
       dtick: 1,
       range: [0, 5],
+       title: {
+        text:"# of Samples"
+      }
     },
     showlegend: false,
     width: 500,

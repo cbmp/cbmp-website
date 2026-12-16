@@ -2,6 +2,11 @@ import React from 'react';
 import '../styles/index.css';
 import styled from 'styled-components';
 import Layout from '../components/Layout';
+import { StaticQuery, graphql, Link } from 'gatsby';
+import ReactTable from 'react-table-6';
+import 'react-table-6/react-table.css';
+import Datasets from './datasets';
+import DatasetPlotContainer from '../components/Plots/Stats/ProgramOutputsPlot';
 
 const StyledResearch = styled.div`
     width: 100%;
@@ -25,6 +30,7 @@ const StyledResearch = styled.div`
         display: flex;
         align-items: center;
         justify-content: center;
+        flex-direction: column;
         padding: 60px 0px 60px 0px;
     }
 
@@ -35,7 +41,55 @@ const StyledResearch = styled.div`
     .container:nth-child(even) {
         background: white; 
     }
+
+    .outputcontainer {
+      display: flex;
+      justify-content: center;
+    }
+    
+    .outputcontainer .section {
+      width: 80%;
+    }
+    
+    .outputcontainer h2 {
+      text-align: left;
+    }
 `;
+
+const ResearchOutputQuery = graphql`
+    {
+        allDatasetsCsv (
+            sort: {
+                fields: [name]
+                order: ASC
+            }
+        ){
+            edges {
+                node {
+                    name
+                    lab
+                    year_created
+                    num_samples
+                } 
+            }
+        }
+        allSoftwareCsv (
+            sort: {
+                fields: [name]
+                order: ASC
+            }
+        ){
+            edges {
+                node {
+                    name
+                    lab
+                    year
+                } 
+            }
+        }
+    }
+`;
+
 
 const Research = () => (
   <Layout page="research">
@@ -154,7 +208,20 @@ const Research = () => (
           </span>
         </div>
       </div>
-
+      <div className="outputcontainer">
+        <div className="section">
+          <h2>Yearly Program Research Outputs</h2>
+        <StaticQuery
+          query={ResearchOutputQuery}
+          render={(data) => (
+            <DatasetPlotContainer
+              datasetDataprop={data.allDatasetsCsv.edges}
+              softwareDataprop={data.allSoftwareCsv.edges}
+            />
+          )}
+        />
+      </div>
+      </div>
     </StyledResearch>
   </Layout>
 
